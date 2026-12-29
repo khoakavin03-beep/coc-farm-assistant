@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coc-farm-assistant"
+version = "1.0.0"
+description = "Clash of Clans Farming Assistant: Official API Tracker, OpenCV Dead Base & OCR Loot Filter, and GitHub Pages Dashboard"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "opencv-python-headless>=4.8.0",
+    "numpy>=1.26.0",
+    "requests>=2.31.0",
+    "Pillow>=10.0.0",
+    "pytesseract>=0.3.10",
+]
+
+[project.scripts]
+coc-farm = "coc_farm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

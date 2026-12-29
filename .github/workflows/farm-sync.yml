@@ -1,0 +1,59 @@
+name: Clash of Clans Farm Sync
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      player_tag:
+        description: "Tag làng Clash of Clans (ví dụ: #2PP). Để trống để dùng Secret COC_PLAYER_TAG"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  sync-farming-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Sync Official Clash of Clans API telemetry
+        env:
+          COC_PLAYER_TAG: ${{ inputs.player_tag || secrets.COC_PLAYER_TAG }}
+          COC_API_TOKEN: ${{ secrets.COC_API_TOKEN }}
+          COC_USE_ROYALEAPI_PROXY: ${{ secrets.COC_USE_ROYALEAPI_PROXY || vars.COC_USE_ROYALEAPI_PROXY || 'true' }}
+          COC_API_BASE_URL: ${{ secrets.COC_API_BASE_URL || vars.COC_API_BASE_URL }}
+          COC_DEV_EMAIL: ${{ secrets.COC_DEV_EMAIL }}
+          COC_DEV_PASSWORD: ${{ secrets.COC_DEV_PASSWORD }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FARM_TARGET_GOLD: ${{ vars.FARM_TARGET_GOLD || '18000000' }}
+          FARM_TARGET_ELIXIR: ${{ vars.FARM_TARGET_ELIXIR || '18000000' }}
+          FARM_TARGET_DARK: ${{ vars.FARM_TARGET_DARK || '220000' }}
+        run: |
+          PYTHONPATH=src python -m coc_farm.cli sync --data-dir docs/data
+
+      - name: Commit updated farming snapshots
+        run: |
+          if git diff --quiet docs/data/; then
+            echo "Không có thay đổi dữ liệu mới."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/latest_player.json docs/data/farming_history.json
+          git commit -m "chore(sync): update Clash of Clans farming telemetry [skip ci]"
+          git push

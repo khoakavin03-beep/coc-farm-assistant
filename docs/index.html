@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoC Farm Assistant — OpenCV Dead Base, OCR Loot &amp; Official API Tracker</title>
+  <meta
+    name="description"
+    content="Trợ lý tối ưu farm Clash of Clans trên GitHub: nhận diện Dead Base bằng Computer Vision, đọc chỉ số Gold/Elixir/Dark Elixir bằng OCR &amp; Template Matching, và lập lịch farm tự động qua Official API."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand-group">
+        <h1>Clash of Clans Farm Assistant</h1>
+        <p class="brand-subtitle">
+          Nhận diện mỏ đầy (Dead Base), lọc ngưỡng Loot bằng OCR/Template Matching &amp; theo dõi tiến độ Farm qua GitHub Actions
+        </p>
+      </div>
+      <div class="sync-meta">
+        <div class="status-chip" id="api-sync-badge">
+          <span class="status-dot is-demo" id="api-sync-dot"></span>
+          <span id="api-sync-text">Đang tải dữ liệu làng...</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="workspace-nav" aria-label="Chế độ làm việc">
+      <button type="button" class="tab-btn is-active" id="tab-btn-vision" data-tab="panel-vision">
+        Phân Tích Ảnh Làng (OCR &amp; Dead Base)
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-tracker" data-tab="panel-tracker">
+        Tiến Độ &amp; Lịch Farm (Official API)
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-setup" data-tab="panel-setup">
+        Cấu Hình GitHub Actions &amp; CLI
+      </button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: COMPUTER VISION & OCR LOOT FILTER -->
+      <section id="panel-vision" class="tab-panel is-active" aria-labelledby="tab-btn-vision">
+        <div class="vision-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Bàn Phân Tích Mục Tiêu Farm</h2>
+                <p class="panel-caption">
+                  Tải lên hoặc dán (<code>Ctrl+V</code>) ảnh chụp màn hình trận đấu để quét mỏ vòng ngoài &amp; đọc chỉ số Loot
+                </p>
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <label for="screenshot-file-input" class="btn btn-primary" id="upload-screenshot-btn">
+                Tải ảnh chụp làng
+              </label>
+              <input
+                type="file"
+                id="screenshot-file-input"
+                class="visually-hidden"
+                accept="image/png,image/jpeg,image/webp"
+              />
+              <button type="button" class="btn" id="load-dead-sample-btn">
+                Thử mẫu Dead Base (945K / 912K)
+              </button>
+              <button type="button" class="btn" id="load-active-sample-btn">
+                Thử mẫu Active Base (245K / 198K)
+              </button>
+            </div>
+
+            <figure class="dropzone-stage" id="screenshot-dropzone" style="margin: 0;">
+              <canvas id="analysis-canvas" width="1280" height="720"></canvas>
+            </figure>
+            <div class="canvas-hint">
+              <span id="vision-engine-status">Engine: HSV Ring Segmentation + HUD Outline Digit Matcher</span>
+              <span>Khung vàng/hồng: Mỏ đầy ở vòng ngoài &bull; Khung góc trái: Vùng đọc OCR Loot</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="verdict-box" id="verdict-banner">
+              <span class="verdict-tag" id="verdict-code">ĐANG PHÂN TÍCH</span>
+              <h2 class="verdict-headline" id="verdict-title">Đang khởi tạo mẫu...</h2>
+              <p class="verdict-subtext" id="verdict-detail">
+                Hệ thống đang tách vùng HUD tài nguyên và quét mỏ vòng ngoài.
+              </p>
+            </div>
+
+            <div class="panel-header" style="margin-bottom: 10px;">
+              <h3 class="panel-title" style="font-size: 0.96rem;">Chỉ Số Tài Nguyên Đọc Được (HUD OCR)</h3>
+              <span class="panel-caption">Có thể chỉnh tay nếu ảnh bị che góc</span>
+            </div>
+
+            <div class="loot-readout-list">
+              <div class="loot-row">
+                <span class="loot-label"><span class="swatch swatch-gold"></span>Gold</span>
+                <input type="number" id="detected-gold-input" class="loot-number-input" value="0" min="0" step="1000" />
+                <canvas id="ocr-strip-gold" class="ocr-strip-preview" width="180" height="52" title="Ảnh nhị phân vùng Gold"></canvas>
+              </div>
+              <div class="loot-row">
+                <span class="loot-label"><span class="swatch swatch-elixir"></span>Elixir</span>
+                <input type="number" id="detected-elixir-input" class="loot-number-input" value="0" min="0" step="1000" />
+                <canvas id="ocr-strip-elixir" class="ocr-strip-preview" width="180" height="52" title="Ảnh nhị phân vùng Elixir"></canvas>
+              </div>
+              <div class="loot-row">
+                <span class="loot-label"><span class="swatch swatch-dark"></span>Dark Elixir</span>
+                <input type="number" id="detected-dark-input" class="loot-number-input" value="0" min="0" step="100" />
+                <canvas id="ocr-strip-dark" class="ocr-strip-preview" width="180" height="52" title="Ảnh nhị phân vùng Dark Elixir"></canvas>
+              </div>
+            </div>
+
+            <div class="collector-summary">
+              <div class="metric-inline">
+                <span class="label">Điểm Dead Base</span>
+                <span class="value" id="dead-score-readout">0 / 100</span>
+              </div>
+              <div class="metric-inline">
+                <span class="label">Mỏ Elixir đầy</span>
+                <span class="value" id="full-elixir-count">0 mỏ</span>
+              </div>
+              <div class="metric-inline">
+                <span class="label">Mỏ Gold đầy</span>
+                <span class="value" id="full-gold-count">0 mỏ</span>
+              </div>
+            </div>
+
+            <div class="panel-header" style="margin-bottom: 10px;">
+              <h3 class="panel-title" style="font-size: 0.96rem;">Bộ Lọc Ngưỡng Mục Tiêu</h3>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="filter-min-gold">Gold tối thiểu</label>
+                <input type="number" id="filter-min-gold" class="input-control" value="600000" min="0" step="50000" />
+              </div>
+              <div class="field-group">
+                <label for="filter-min-elixir">Elixir tối thiểu</label>
+                <input type="number" id="filter-min-elixir" class="input-control" value="600000" min="0" step="50000" />
+              </div>
+              <div class="field-group">
+                <label for="filter-min-dark">Dark Elixir tối thiểu</label>
+                <input type="number" id="filter-min-dark" class="input-control" value="5000" min="0" step="500" />
+              </div>
+              <div class="field-group">
+                <label for="filter-min-collectors">Số mỏ đầy tối thiểu</label>
+                <input type="number" id="filter-min-collectors" class="input-control" value="4" min="1" max="14" />
+              </div>
+              <div class="field-group is-full">
+                <label for="filter-logic-mode">Quy tắc lọc trận</label>
+                <select id="filter-logic-mode" class="select-control">
+                  <option value="OR">Chế độ OR — Đạt ngưỡng Gold HOẶC ngưỡng Elixir (Khuyên dùng săn Dead Base)</option>
+                  <option value="COMBINED">Chế độ COMBINED — Tổng (Gold + Elixir) đạt mục tiêu cộng gộp &amp; đủ Dark Elixir</option>
+                  <option value="AND">Chế độ AND — Phải đạt đồng thời cả Gold, Elixir và Dark Elixir</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OFFICIAL API TRACKER & FARMING PLANNER -->
+      <section id="panel-tracker" class="tab-panel" aria-labelledby="tab-btn-tracker">
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-title">Làng Đang Theo Dõi</div>
+            <div class="kpi-figure" id="player-name-kpi">—</div>
+            <div class="kpi-note" id="player-sub-kpi">Town Hall —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Gold</div>
+            <div class="kpi-figure" id="gold-velocity-kpi" style="color: var(--gold-accent);">0 / giờ</div>
+            <div class="kpi-note" id="gold-grab-total">Tổng Gold Grab: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Elixir</div>
+            <div class="kpi-figure" id="elixir-velocity-kpi" style="color: var(--elixir-accent);">0 / giờ</div>
+            <div class="kpi-note" id="elixir-escapade-total">Tổng Elixir Escapade: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Dark Elixir</div>
+            <div class="kpi-figure" id="dark-velocity-kpi" style="color: var(--dark-accent);">0 / giờ</div>
+            <div class="kpi-note" id="heroic-heist-total">Tổng Heroic Heist: —</div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Vùng Cúp Dead Base &amp; Lịch Sử Đồng Bộ (GitHub Actions)</h2>
+                <p class="panel-caption">Tự động tính toán dựa trên cấp Town Hall và thành tựu Official API</p>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <th>Mức cúp hiện tại</th>
+                  <td class="mono" id="current-trophies-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Vùng cúp Dead Base tối ưu</th>
+                  <td class="mono" id="recommended-zone-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Giải đấu khuyến nghị</th>
+                  <td id="recommended-league-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Đội hình farm tối ưu</th>
+                  <td id="recommended-army-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="advice-callout" id="trophy-advice-box">
+              Đang tải khuyến nghị vùng cúp...
+            </div>
+
+            <div class="history-chart-wrap">
+              <div class="panel-caption" style="margin-bottom: 8px;">
+                Biểu đồ tích lũy tài nguyên farm được qua các phiên GitHub Actions gần nhất
+              </div>
+              <canvas id="velocity-chart" width="620" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Bộ Lập Lịch &amp; Tính Số Trận Cần Farm</h2>
+                <p class="panel-caption">Ước tính khối lượng trận đánh để lấp đầy kho cho kỳ nâng cấp Builder/Lab</p>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 18px;">
+              <div class="field-group">
+                <label for="calc-th-select">Cấp Town Hall</label>
+                <select id="calc-th-select" class="select-control">
+                  <option value="9">Town Hall 9</option>
+                  <option value="10">Town Hall 10</option>
+                  <option value="11">Town Hall 11</option>
+                  <option value="12">Town Hall 12</option>
+                  <option value="13">Town Hall 13</option>
+                  <option value="14" selected>Town Hall 14</option>
+                  <option value="15">Town Hall 15</option>
+                  <option value="16">Town Hall 16</option>
+                  <option value="17">Town Hall 17</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="calc-avg-loot">Loot trung bình mỗi trận</label>
+                <input type="number" id="calc-avg-loot" class="input-control" value="850000" min="100000" step="50000" />
+              </div>
+              <div class="field-group">
+                <label for="calc-target-gold">Mục tiêu Gold cần gom</label>
+                <input type="number" id="calc-target-gold" class="input-control" value="18000000" min="0" step="500000" />
+              </div>
+              <div class="field-group">
+                <label for="calc-target-elixir">Mục tiêu Elixir cần gom</label>
+                <input type="number" id="calc-target-elixir" class="input-control" value="18000000" min="0" step="500000" />
+              </div>
+              <div class="field-group is-full">
+                <label for="calc-target-dark">Mục tiêu Dark Elixir cần gom</label>
+                <input type="number" id="calc-target-dark" class="input-control" value="220000" min="0" step="10000" />
+              </div>
+            </div>
+
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <th>Tổng số trận Dead Base ước tính</th>
+                  <td class="mono" id="plan-raids-total" style="color: var(--gold-accent); font-weight: 700;">—</td>
+                </tr>
+                <tr>
+                  <th>Số ca farm ngắn (15 phút / ca)</th>
+                  <td class="mono" id="plan-sessions-count">—</td>
+                </tr>
+                <tr>
+                  <th>Thời gian nếu bật Bình Huấn Luyện (Training Potion)</th>
+                  <td class="mono" id="plan-boosted-hours">—</td>
+                </tr>
+                <tr>
+                  <th>Danh sách Hero đồng bộ từ API</th>
+                  <td id="hero-levels-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GITHUB ACTIONS & CLI SETUP -->
+      <section id="panel-setup" class="tab-panel" aria-labelledby="tab-btn-setup">
+        <div class="two-col-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Kết Nối Official Clash of Clans API Trên GitHub Actions</h2>
+            </div>
+            <ol class="step-list">
+              <li>
+                Truy cập <strong>developer.clashofclans.com</strong>, đăng nhập và tạo một API Key mới.
+              </li>
+              <li>
+                <strong>Mẹo xử lý IP động của GitHub Actions:</strong> Vì máy chủ runner của GitHub đổi IP mỗi lần chạy, bạn hãy nhập IP tĩnh của <strong>RoyaleAPI Proxy</strong> là <code>45.79.218.79</code> vào ô <em>Allowed IP Addresses</em> khi tạo khóa (hoặc dùng cặp <code>COC_DEV_EMAIL</code> + <code>COC_DEV_PASSWORD</code> để workflow tự xoay khóa IP tự động).
+              </li>
+              <li>
+                Trong repository GitHub của bạn, vào <strong>Settings &rarr; Secrets and variables &rarr; Actions</strong> và thêm các Repository Secrets sau:
+              </li>
+            </ol>
+            <pre class="code-block">COC_PLAYER_TAG          = #TAG_CUA_BAN
+COC_API_TOKEN           = &lt;Token tạo với IP 45.79.218.79&gt;
+COC_USE_ROYALEAPI_PROXY = true
+
+# Tùy chọn nhận thông báo tự động sau mỗi chu kỳ đồng bộ:
+DISCORD_WEBHOOK_URL     = https://discord.com/api/webhooks/...
+TELEGRAM_BOT_TOKEN      = 123456789:ABCDEF...
+TELEGRAM_CHAT_ID        = 987654321</pre>
+            <p class="panel-caption">
+              Workflow <code>.github/workflows/farm-sync.yml</code> sẽ tự động chạy mỗi 30 phút để cập nhật lịch sử Gold Grab, Elixir Escapade, Heroic Heist và xuất báo cáo mới lên Dashboard.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Sử Dụng Python CLI (OpenCV + Tesseract OCR)</h2>
+            </div>
+            <p class="panel-caption" style="margin-bottom: 12px;">
+              Ngoài giao diện Web trên GitHub Pages, bạn có thể chạy trực tiếp bộ phân tích ảnh hàng loạt bằng Python CLI đi kèm trong repository:
+            </p>
+            <pre class="code-block"># 1. Cài đặt thư viện
+pip install -r requirements.txt
+
+# 2. Phân tích ảnh chụp làng &amp; xuất ảnh đóng khung mỏ đầy
+PYTHONPATH=src python -m coc_farm.cli analyze path/to/screenshot.png \
+  --min-gold 700000 \
+  --min-elixir 700000 \
+  --min-dark 6000 \
+  --mode OR \
+  --output-image annotated_result.png
+
+# 3. Đồng bộ dữ liệu Official API thủ công
+PYTHONPATH=src python -m coc_farm.cli sync --player-tag "#2PP"</pre>
+            <div class="advice-callout">
+              <strong>Lưu ý về GitHub Pages trên Private Repo:</strong> Tài khoản GitHub Pro / Student Developer Pack hỗ trợ bật GitHub Pages trực tiếp trên Private Repo. Nếu dùng gói GitHub Free, bạn có thể chạy Dashboard cục bộ (<code>python -m http.server -d docs 8000</code>) hoặc chuyển repo sang Public khi muốn xuất bản web công khai.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/vision-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

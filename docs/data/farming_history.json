@@ -1,0 +1,154 @@
+[
+  {
+    "timestamp": "2026-12-28T19:22:53+00:00",
+    "sourceMode": "demo",
+    "tag": "#DEMO88VN",
+    "name": "Chief Khoa (Demo)",
+    "townHallLevel": 14,
+    "expLevel": 212,
+    "trophies": 3075,
+    "attackWins": 148,
+    "leagueName": "Master League I",
+    "clanName": "VN DeadBase Hunters",
+    "goldGrab": 1839220000,
+    "elixirEscapade": 1786310000,
+    "heroicHeist": 14766500,
+    "totalMultiplayerWins": 6412,
+    "heroes": [
+      {
+        "name": "Barbarian King",
+        "level": 78,
+        "maxLevel": 80
+      },
+      {
+        "name": "Archer Queen",
+        "level": 80,
+        "maxLevel": 80
+      },
+      {
+        "name": "Grand Warden",
+        "level": 55,
+        "maxLevel": 55
+      },
+      {
+        "name": "Royal Champion",
+        "level": 28,
+        "maxLevel": 30
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29T01:22:53+00:00",
+    "sourceMode": "demo",
+    "tag": "#DEMO88VN",
+    "name": "Chief Khoa (Demo)",
+    "townHallLevel": 14,
+    "expLevel": 212,
+    "trophies": 3092,
+    "attackWins": 148,
+    "leagueName": "Master League I",
+    "clanName": "VN DeadBase Hunters",
+    "goldGrab": 1841520000,
+    "elixirEscapade": 1788560000,
+    "heroicHeist": 14785000,
+    "totalMultiplayerWins": 6412,
+    "heroes": [
+      {
+        "name": "Barbarian King",
+        "level": 78,
+        "maxLevel": 80
+      },
+      {
+        "name": "Archer Queen",
+        "level": 80,
+        "maxLevel": 80
+      },
+      {
+        "name": "Grand Warden",
+        "level": 55,
+        "maxLevel": 55
+      },
+      {
+        "name": "Royal Champion",
+        "level": 28,
+        "maxLevel": 30
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29T07:22:53+00:00",
+    "sourceMode": "demo",
+    "tag": "#DEMO88VN",
+    "name": "Chief Khoa (Demo)",
+    "townHallLevel": 14,
+    "expLevel": 212,
+    "trophies": 3108,
+    "attackWins": 148,
+    "leagueName": "Master League I",
+    "clanName": "VN DeadBase Hunters",
+    "goldGrab": 1843670000,
+    "elixirEscapade": 1790590000,
+    "heroicHeist": 14804300,
+    "totalMultiplayerWins": 6412,
+    "heroes": [
+      {
+        "name": "Barbarian King",
+        "level": 78,
+        "maxLevel": 80
+      },
+      {
+        "name": "Archer Queen",
+        "level": 80,
+        "maxLevel": 80
+      },
+      {
+        "name": "Grand Warden",
+        "level": 55,
+        "maxLevel": 55
+      },
+      {
+        "name": "Royal Champion",
+        "level": 28,
+        "maxLevel": 30
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29T13:22:53+00:00",
+    "sourceMode": "demo",
+    "tag": "#DEMO88VN",
+    "name": "Chief Khoa (Demo)",
+    "townHallLevel": 14,
+    "expLevel": 212,
+    "trophies": 3120,
+    "attackWins": 148,
+    "leagueName": "Master League I",
+    "clanName": "VN DeadBase Hunters",
+    "goldGrab": 1845620000,
+    "elixirEscapade": 1792410000,
+    "heroicHeist": 14820500,
+    "totalMultiplayerWins": 6412,
+    "heroes": [
+      {
+        "name": "Barbarian King",
+        "level": 78,
+        "maxLevel": 80
+      },
+      {
+        "name": "Archer Queen",
+        "level": 80,
+        "maxLevel": 80
+      },
+      {
+        "name": "Grand Warden",
+        "level": 55,
+        "maxLevel": 55
+      },
+      {
+        "name": "Royal Champion",
+        "level": 28,
+        "maxLevel": 30
+      }
+    ]
+  }
+]

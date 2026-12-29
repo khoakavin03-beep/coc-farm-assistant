@@ -1,0 +1,82 @@
+{
+  "player": {
+    "timestamp": "2026-12-29T13:22:53+00:00",
+    "sourceMode": "demo",
+    "tag": "#DEMO88VN",
+    "name": "Chief Khoa (Demo)",
+    "townHallLevel": 14,
+    "expLevel": 212,
+    "trophies": 3120,
+    "attackWins": 148,
+    "leagueName": "Master League I",
+    "clanName": "VN DeadBase Hunters",
+    "goldGrab": 1845620000,
+    "elixirEscapade": 1792410000,
+    "heroicHeist": 14820500,
+    "totalMultiplayerWins": 6412,
+    "heroes": [
+      {
+        "name": "Barbarian King",
+        "level": 78,
+        "maxLevel": 80
+      },
+      {
+        "name": "Archer Queen",
+        "level": 80,
+        "maxLevel": 80
+      },
+      {
+        "name": "Grand Warden",
+        "level": 55,
+        "maxLevel": 55
+      },
+      {
+        "name": "Royal Champion",
+        "level": 28,
+        "maxLevel": 30
+      }
+    ]
+  },
+  "analytics": {
+    "updatedAt": "2026-12-29T13:22:53+00:00",
+    "trophyStatus": "OPTIMAL",
+    "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH14 (Master II – Champion II: 2750–3450 cúp).",
+    "recommendedZone": {
+      "town_hall": 14,
+      "min_trophies": 2750,
+      "max_trophies": 3450,
+      "league_label": "Master II – Champion II",
+      "recommended_army": "Sneaky Goblins + Super Wall Breakers",
+      "avg_dead_base_gold": 900000,
+      "avg_dead_base_elixir": 900000,
+      "avg_dead_base_dark": 8500
+    },
+    "windowHours": 18.0,
+    "windowDelta": {
+      "gold": 6400000,
+      "elixir": 6100000,
+      "darkElixir": 54000
+    },
+    "velocityPerHour": {
+      "gold": 355556,
+      "elixir": 338889,
+      "darkElixir": 3000
+    },
+    "planner": {
+      "targetGold": 18000000,
+      "targetElixir": 18000000,
+      "targetDarkElixir": 220000,
+      "filterMinGold": 650000,
+      "filterMinElixir": 650000,
+      "filterMinDarkElixir": 6000,
+      "estimatedRaidsTotal": 26,
+      "raidsBreakdown": {
+        "gold": 20,
+        "elixir": 20,
+        "darkElixir": 26
+      },
+      "sessions15Min": 7,
+      "boostedHours": 2.2
+    }
+  }
+}
