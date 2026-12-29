@@ -1,6 +1,6 @@
 {
   "player": {
-    "timestamp": "2026-12-29T16:38:22+00:00",
+    "timestamp": "2026-12-29T17:34:52+00:00",
     "sourceMode": "demo",
     "tag": "#DEMO88VN",
     "name": "Chief Khoa (Demo)",
@@ -38,7 +38,7 @@
     ]
   },
   "analytics": {
-    "updatedAt": "2026-12-29T16:38:22+00:00",
+    "updatedAt": "2026-12-29T17:34:52+00:00",
     "trophyStatus": "OPTIMAL",
     "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH14 (Master II – Champion II: 2750–3450 cúp).",
     "recommendedZone": {
@@ -51,16 +51,16 @@
       "avg_dead_base_elixir": 900000,
       "avg_dead_base_dark": 8500
     },
-    "windowHours": 21.26,
+    "windowHours": 22.2,
     "windowDelta": {
       "gold": 6400000,
       "elixir": 6100000,
       "darkElixir": 54000
     },
     "velocityPerHour": {
-      "gold": 301062,
-      "elixir": 286950,
-      "darkElixir": 2540
+      "gold": 288292,
+      "elixir": 274778,
+      "darkElixir": 2432
     },
     "planner": {
       "targetGold": 18000000,
