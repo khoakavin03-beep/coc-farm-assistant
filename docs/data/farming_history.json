@@ -117,5 +117,22 @@
     "heroicHeist": 0,
     "totalMultiplayerWins": 0,
     "heroes": []
+  },
+  {
+    "timestamp": "2026-12-30T21:29:18+00:00",
+    "sourceMode": "live",
+    "tag": "#GUULR822P",
+    "name": "PHA",
+    "townHallLevel": 2,
+    "expLevel": 1,
+    "trophies": 0,
+    "attackWins": 0,
+    "leagueName": "Unranked",
+    "clanName": "No Clan",
+    "goldGrab": 1000,
+    "elixirEscapade": 1000,
+    "heroicHeist": 0,
+    "totalMultiplayerWins": 0,
+    "heroes": []
   }
 ]
