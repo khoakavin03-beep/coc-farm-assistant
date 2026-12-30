@@ -1,6 +1,6 @@
 {
   "player": {
-    "timestamp": "2026-12-30T16:29:44+00:00",
+    "timestamp": "2026-12-30T16:30:39+00:00",
     "sourceMode": "live",
     "tag": "#GUULR822P",
     "name": "PHA",
@@ -17,7 +17,7 @@
     "heroes": []
   },
   "analytics": {
-    "updatedAt": "2026-12-30T16:29:44+00:00",
+    "updatedAt": "2026-12-30T16:30:39+00:00",
     "trophyStatus": "TOO_LOW",
     "trophyAdvice": "Cúp hiện tại (0) thấp hơn vùng Dead Base tối ưu cho TH2 (1100–1450). Nên đẩy thêm +1100 cúp.",
     "recommendedZone": {
@@ -30,7 +30,7 @@
       "avg_dead_base_elixir": 300000,
       "avg_dead_base_dark": 1200
     },
-    "windowHours": 18.3,
+    "windowHours": 18.32,
     "windowDelta": {
       "gold": 0,
       "elixir": 0,
