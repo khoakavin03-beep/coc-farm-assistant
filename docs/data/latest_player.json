@@ -1,66 +1,45 @@
 {
   "player": {
-    "timestamp": "2026-12-30T16:11:35+00:00",
-    "sourceMode": "demo",
+    "timestamp": "2026-12-30T16:29:44+00:00",
+    "sourceMode": "live",
     "tag": "#GUULR822P",
-    "name": "Chief Khoa (Demo)",
-    "townHallLevel": 14,
-    "expLevel": 212,
-    "trophies": 3120,
-    "attackWins": 148,
-    "leagueName": "Master League I",
-    "clanName": "VN DeadBase Hunters",
-    "goldGrab": 1845620000,
-    "elixirEscapade": 1792410000,
-    "heroicHeist": 14820500,
-    "totalMultiplayerWins": 6412,
-    "heroes": [
-      {
-        "name": "Barbarian King",
-        "level": 78,
-        "maxLevel": 80
-      },
-      {
-        "name": "Archer Queen",
-        "level": 80,
-        "maxLevel": 80
-      },
-      {
-        "name": "Grand Warden",
-        "level": 55,
-        "maxLevel": 55
-      },
-      {
-        "name": "Royal Champion",
-        "level": 28,
-        "maxLevel": 30
-      }
-    ]
+    "name": "PHA",
+    "townHallLevel": 2,
+    "expLevel": 1,
+    "trophies": 0,
+    "attackWins": 0,
+    "leagueName": "Unranked",
+    "clanName": "No Clan",
+    "goldGrab": 1000,
+    "elixirEscapade": 1000,
+    "heroicHeist": 0,
+    "totalMultiplayerWins": 0,
+    "heroes": []
   },
   "analytics": {
-    "updatedAt": "2026-12-30T16:11:35+00:00",
-    "trophyStatus": "OPTIMAL",
-    "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH14 (Master II – Champion II: 2750–3450 cúp).",
+    "updatedAt": "2026-12-30T16:29:44+00:00",
+    "trophyStatus": "TOO_LOW",
+    "trophyAdvice": "Cúp hiện tại (0) thấp hơn vùng Dead Base tối ưu cho TH2 (1100–1450). Nên đẩy thêm +1100 cúp.",
     "recommendedZone": {
-      "town_hall": 14,
-      "min_trophies": 2750,
-      "max_trophies": 3450,
-      "league_label": "Master II – Champion II",
-      "recommended_army": "Sneaky Goblins + Super Wall Breakers",
-      "avg_dead_base_gold": 900000,
-      "avg_dead_base_elixir": 900000,
-      "avg_dead_base_dark": 8500
+      "town_hall": 7,
+      "min_trophies": 1100,
+      "max_trophies": 1450,
+      "league_label": "Silver II – Gold III",
+      "recommended_army": "Barch (Barbarians + Archers)",
+      "avg_dead_base_gold": 300000,
+      "avg_dead_base_elixir": 300000,
+      "avg_dead_base_dark": 1200
     },
-    "windowHours": 18.0,
+    "windowHours": 18.3,
     "windowDelta": {
-      "gold": 6400000,
-      "elixir": 6100000,
-      "darkElixir": 54000
+      "gold": 0,
+      "elixir": 0,
+      "darkElixir": 0
     },
     "velocityPerHour": {
-      "gold": 355556,
-      "elixir": 338889,
-      "darkElixir": 3000
+      "gold": 0,
+      "elixir": 0,
+      "darkElixir": 0
     },
     "planner": {
       "targetGold": 18000000,
@@ -69,14 +48,14 @@
       "filterMinGold": 650000,
       "filterMinElixir": 650000,
       "filterMinDarkElixir": 6000,
-      "estimatedRaidsTotal": 26,
+      "estimatedRaidsTotal": 37,
       "raidsBreakdown": {
-        "gold": 20,
-        "elixir": 20,
-        "darkElixir": 26
+        "gold": 28,
+        "elixir": 28,
+        "darkElixir": 37
       },
-      "sessions15Min": 7,
-      "boostedHours": 2.2
+      "sessions15Min": 10,
+      "boostedHours": 3.1
     }
   }
 }
