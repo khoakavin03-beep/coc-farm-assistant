@@ -6,12 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       player_tag:
-        description: "Tag làng Clash of Clans (ví dụ: #2PP). Để trống để dùng Secret COC_PLAYER_TAG"
+        description: "Tag làng Clash of Clans (ví dụ: #GUULR822P). Để trống để dùng mặc định"
         required: false
         default: ""
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "farm-sync-and-pages"
+  cancel-in-progress: false
 
 jobs:
   sync-farming-data:
@@ -31,7 +37,7 @@ jobs:
 
       - name: Sync Official Clash of Clans API telemetry
         env:
-          COC_PLAYER_TAG: ${{ inputs.player_tag || secrets.COC_PLAYER_TAG }}
+          COC_PLAYER_TAG: ${{ inputs.player_tag || secrets.COC_PLAYER_TAG || vars.COC_PLAYER_TAG || '#GUULR822P' }}
           COC_API_TOKEN: ${{ secrets.COC_API_TOKEN }}
           COC_USE_ROYALEAPI_PROXY: ${{ secrets.COC_USE_ROYALEAPI_PROXY || vars.COC_USE_ROYALEAPI_PROXY || 'true' }}
           COC_API_BASE_URL: ${{ secrets.COC_API_BASE_URL || vars.COC_API_BASE_URL }}
@@ -50,10 +56,22 @@ jobs:
         run: |
           if git diff --quiet docs/data/; then
             echo "Không có thay đổi dữ liệu mới."
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data/latest_player.json docs/data/farming_history.json
+            git commit -m "chore(sync): update Clash of Clans farming telemetry [skip ci]"
+            git push
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/latest_player.json docs/data/farming_history.json
-          git commit -m "chore(sync): update Clash of Clans farming telemetry [skip ci]"
-          git push
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload updated dashboard artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+      - name: Publish updated data to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
