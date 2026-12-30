@@ -26,6 +26,11 @@ class FarmZoneRecommendation:
 
 
 FARM_ZONES_BY_TH: dict[int, FarmZoneRecommendation] = {
+    2: FarmZoneRecommendation(2, 0, 250, "Unranked – Bronze III", "Barbarians", 15_000, 15_000, 0),
+    3: FarmZoneRecommendation(3, 100, 400, "Bronze III – Bronze I", "Barbarians + Archers", 45_000, 45_000, 0),
+    4: FarmZoneRecommendation(4, 250, 600, "Bronze II – Silver III", "Barch + Giants", 90_000, 90_000, 0),
+    5: FarmZoneRecommendation(5, 450, 850, "Bronze I – Silver II", "Barch + Wall Breakers", 150_000, 150_000, 0),
+    6: FarmZoneRecommendation(6, 700, 1150, "Silver III – Silver I", "Barch + Giants + Healers", 220_000, 220_000, 0),
     7: FarmZoneRecommendation(7, 1100, 1450, "Silver II – Gold III", "Barch (Barbarians + Archers)", 300_000, 300_000, 1_200),
     8: FarmZoneRecommendation(8, 1350, 1750, "Gold III – Gold I", "Barch + Wall Breakers", 400_000, 400_000, 2_200),
     9: FarmZoneRecommendation(9, 1650, 2150, "Gold II – Crystal III", "Baby Dragons / Goblin Knife", 500_000, 500_000, 3_500),
@@ -41,7 +46,7 @@ FARM_ZONES_BY_TH: dict[int, FarmZoneRecommendation] = {
 
 
 def get_farm_zone_for_th(town_hall: int) -> FarmZoneRecommendation:
-    clamped = max(7, min(17, int(town_hall or 11)))
+    clamped = max(2, min(17, int(town_hall or 11)))
     return FARM_ZONES_BY_TH[clamped]
 
 
@@ -284,3 +289,143 @@ def send_notifications(
         sent.append("telegram")
 
     return sent
+
+
+def sanitize_tag_filename(tag: str) -> str:
+    """Convert '#GUULR822P' -> 'GUULR822P' for safe JSON filenames."""
+    return "".join(ch for ch in tag.upper() if ch.isalnum()) or "UNKNOWN"
+
+
+def parse_tag_tokens(raw: str) -> list[str]:
+    """Split comma/space/newline-separated player tags into normalized '#TAG' strings."""
+    tokens: list[str] = []
+    for part in raw.replace(";", ",").replace("\n", ",").split(","):
+        for piece in part.strip().split():
+            cleaned = piece.strip().upper()
+            if not cleaned:
+                continue
+            if cleaned[0] in {"+", "-"}:
+                prefix = cleaned[0]
+                body = cleaned[1:].lstrip("#")
+                if body:
+                    tokens.append(f"{prefix}#{body}")
+            else:
+                body = cleaned.lstrip("#")
+                if body:
+                    tokens.append(f"#{body}")
+    return tokens
+
+
+def resolve_and_persist_account_tags(
+    data_dir: Path,
+    cli_input: str | None = None,
+    env_tags: str | None = None,
+) -> list[str]:
+    """Load saved multi-account tags from accounts_config.json and apply +ADD / -REMOVE / list updates."""
+    data_dir.mkdir(parents=True, exist_ok=True)
+    cfg_path = data_dir / "accounts_config.json"
+    saved_tags: list[str] = []
+    if cfg_path.exists():
+        try:
+            loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+            for t in loaded.get("tags") or []:
+                for parsed in parse_tag_tokens(str(t)):
+                    if not parsed.startswith(("+", "-")) and parsed not in saved_tags:
+                        saved_tags.append(parsed)
+        except json.JSONDecodeError:
+            saved_tags = []
+
+    if env_tags:
+        for parsed in parse_tag_tokens(env_tags):
+            if not parsed.startswith(("+", "-")) and parsed not in saved_tags:
+                saved_tags.append(parsed)
+
+    if cli_input and cli_input.strip():
+        ops = parse_tag_tokens(cli_input)
+        has_plain_replacement = any(not op.startswith(("+", "-")) for op in ops)
+        if has_plain_replacement:
+            new_list: list[str] = []
+            for op in ops:
+                if not op.startswith(("+", "-")) and op not in new_list:
+                    new_list.append(op)
+            saved_tags = new_list
+        else:
+            for op in ops:
+                if op.startswith("+#"):
+                    t = op[1:]
+                    if t not in saved_tags:
+                        saved_tags.append(t)
+                elif op.startswith("-#"):
+                    t = op[1:]
+                    saved_tags = [x for x in saved_tags if x != t]
+
+    if saved_tags:
+        cfg_path.write_text(
+            json.dumps({"tags": saved_tags}, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    return saved_tags
+
+
+def update_multi_account_entry(
+    data_dir: Path,
+    snapshot: dict[str, Any],
+    max_entries: int = 336,
+    planner_overrides: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """Persist per-account history under docs/data/accounts/<TAG>.json and return payload."""
+    accounts_dir = data_dir / "accounts"
+    accounts_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = sanitize_tag_filename(str(snapshot.get("tag", "#UNKNOWN")))
+    acc_path = accounts_dir / f"{safe_name}.json"
+
+    history: list[dict[str, Any]] = []
+    if acc_path.exists():
+        try:
+            loaded = json.loads(acc_path.read_text(encoding="utf-8"))
+            if isinstance(loaded.get("history"), list):
+                history = loaded["history"]
+        except json.JSONDecodeError:
+            history = []
+
+    if history and history[-1].get("sourceMode") != snapshot.get("sourceMode"):
+        history = []
+
+    history.append(snapshot)
+    history = history[-max_entries:]
+
+    analytics = compute_farming_analytics(history, **(planner_overrides or {}))
+    record = {
+        "player": snapshot,
+        "analytics": analytics,
+        "history": history,
+    }
+    acc_path.write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return record
+
+
+def write_accounts_index(data_dir: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Write docs/data/accounts_index.json summarizing all tracked accounts for the Multi-Acc UI."""
+    now_iso = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    index_payload = {
+        "updatedAt": now_iso,
+        "count": len(records),
+        "accounts": [
+            {
+                "tag": r["player"]["tag"],
+                "fileKey": sanitize_tag_filename(r["player"]["tag"]),
+                "player": r["player"],
+                "analytics": r["analytics"],
+            }
+            for r in records
+        ],
+    }
+    (data_dir / "accounts_index.json").write_text(
+        json.dumps(index_payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return index_payload
+

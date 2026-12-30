@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoC Farm Assistant — OpenCV Dead Base, OCR Loot &amp; Official API Tracker</title>
+  <title>CoC Farm Assistant — Quản Lý Nhiều Acc, OpenCV Dead Base &amp; OCR Loot</title>
   <meta
     name="description"
-    content="Trợ lý tối ưu farm Clash of Clans trên GitHub: nhận diện Dead Base bằng Computer Vision, đọc chỉ số Gold/Elixir/Dark Elixir bằng OCR &amp; Template Matching, và lập lịch farm tự động qua Official API."
+    content="Trợ lý quản lý nhiều tài khoản (Multi-Acc) Clash of Clans: theo dõi tốc độ farm tự động qua Official API, nhận diện Dead Base bằng Computer Vision &amp; lọc ngưỡng Loot."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,32 +22,294 @@
       <div class="brand-group">
         <h1>Clash of Clans Farm Assistant</h1>
         <p class="brand-subtitle">
-          Nhận diện mỏ đầy (Dead Base), lọc ngưỡng Loot bằng OCR/Template Matching &amp; theo dõi tiến độ Farm qua GitHub Actions
+          Quản lý tiến độ Farm nhiều tài khoản (Multi-Acc), nhận diện mỏ đầy (Dead Base) &amp; lọc ngưỡng Loot
         </p>
       </div>
       <div class="sync-meta">
         <div class="status-chip" id="api-sync-badge">
-          <span class="status-dot is-demo" id="api-sync-dot"></span>
-          <span id="api-sync-text">Đang tải dữ liệu làng...</span>
+          <span class="status-dot" id="api-sync-dot"></span>
+          <span id="api-sync-text">Đang tải danh sách làng...</span>
         </div>
       </div>
     </header>
 
-    <nav class="workspace-nav" aria-label="Chế độ làm việc">
-      <button type="button" class="tab-btn is-active" id="tab-btn-vision" data-tab="panel-vision">
-        Phân Tích Ảnh Làng (OCR &amp; Dead Base)
+    <!-- MULTI-ACCOUNT BAR -->
+    <section class="account-bar" aria-label="Danh sách tài khoản Clash of Clans">
+      <div class="account-bar-left">
+        <span class="account-bar-label">Tài khoản đang chọn:</span>
+        <div class="account-chips" id="account-chip-list"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="toggle-add-acc-btn">
+        + Thêm / Quản lý Nhiều Acc
       </button>
-      <button type="button" class="tab-btn" id="tab-btn-tracker" data-tab="panel-tracker">
-        Tiến Độ &amp; Lịch Farm (Official API)
+    </section>
+
+    <!-- COLLAPSIBLE ADD / MANAGE MULTI-ACCOUNT DRAWER -->
+    <section class="panel add-acc-drawer is-hidden" id="add-acc-drawer" aria-label="Thêm tài khoản mới">
+      <div class="panel-header" style="margin-bottom: 12px;">
+        <div>
+          <h2 class="panel-title">Thêm hoặc Gỡ Tài Khoản (Multi-Acc)</h2>
+          <p class="panel-caption">
+            Có thể ghim nhanh nhiều Acc ngay trên trình duyệt để tính lịch riêng, hoặc đồng bộ tự động 30 phút/lần cho tất cả các Acc từ máy chủ Supercell
+          </p>
+        </div>
+        <button type="button" class="btn" id="close-add-acc-btn">Đóng</button>
+      </div>
+
+      <div class="two-col-layout">
+        <div>
+          <h3 class="panel-title" style="font-size: 0.94rem; margin-bottom: 8px;">
+            Cách 1: Thêm nhanh Acc phụ ngay trên trang Web này
+          </h3>
+          <div class="form-grid" style="margin-bottom: 10px;">
+            <div class="field-group">
+              <label for="quick-acc-tag">Mã làng (#TAG)</label>
+              <input type="text" id="quick-acc-tag" class="input-control" placeholder="#2PP..." />
+            </div>
+            <div class="field-group">
+              <label for="quick-acc-name">Tên gợi nhớ (Tùy chọn)</label>
+              <input type="text" id="quick-acc-name" class="input-control" style="font-family: var(--font-sans);" placeholder="Acc phụ TH12" />
+            </div>
+            <div class="field-group">
+              <label for="quick-acc-th">Cấp Town Hall</label>
+              <select id="quick-acc-th" class="select-control">
+                <option value="2">Town Hall 2</option>
+                <option value="3">Town Hall 3</option>
+                <option value="4">Town Hall 4</option>
+                <option value="5">Town Hall 5</option>
+                <option value="6">Town Hall 6</option>
+                <option value="7">Town Hall 7</option>
+                <option value="8">Town Hall 8</option>
+                <option value="9">Town Hall 9</option>
+                <option value="10">Town Hall 10</option>
+                <option value="11">Town Hall 11</option>
+                <option value="12" selected>Town Hall 12</option>
+                <option value="13">Town Hall 13</option>
+                <option value="14">Town Hall 14</option>
+                <option value="15">Town Hall 15</option>
+                <option value="16">Town Hall 16</option>
+                <option value="17">Town Hall 17</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="quick-acc-trophies">Số Cúp hiện tại</label>
+              <input type="number" id="quick-acc-trophies" class="input-control" value="2400" min="0" step="50" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="save-quick-acc-btn">
+            Lưu Acc vào thanh chuyển đổi
+          </button>
+        </div>
+
+        <div>
+          <h3 class="panel-title" style="font-size: 0.94rem; margin-bottom: 8px;">
+            Cách 2: Đồng bộ Live tự động 30 phút/lần từ Supercell cho nhiều Acc
+          </h3>
+          <ol class="step-list" style="font-size: 0.85rem;">
+            <li>
+              Bấm nút mở trang đồng bộ bên dưới &rarr; bấm <strong>Run workflow</strong>.
+            </li>
+            <li>
+              Trong ô nhập mã làng, gõ dấu cộng kèm mã acc mới (ví dụ <code>+#TAG_ACC_2</code>) hoặc gõ cả danh sách cách nhau dấu phẩy (<code>#GUULR822P, #ACC_2, #ACC_3</code>) rồi bấm chạy.
+            </li>
+            <li>
+              Hệ thống sẽ tự nhớ toàn bộ danh sách acc đó và cập nhật số liệu thật mỗi 30 phút!
+            </li>
+          </ol>
+          <a
+            href="https://github.com/khoakavin03-beep/coc-farm-assistant/actions/workflows/farm-sync.yml"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+            style="text-decoration: none; margin-top: 8px;"
+            id="open-github-sync-link"
+          >
+            Mở trang thêm Acc tự động trên GitHub &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <nav class="workspace-nav" aria-label="Chế độ làm việc">
+      <button type="button" class="tab-btn is-active" id="tab-btn-tracker" data-tab="panel-tracker">
+        Quản Lý Nhiều Acc &amp; Lịch Farm
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-vision" data-tab="panel-vision">
+        Soi Ảnh Làng (OCR &amp; Dead Base)
       </button>
       <button type="button" class="tab-btn" id="tab-btn-setup" data-tab="panel-setup">
-        Cấu Hình GitHub Actions &amp; CLI
+        Hướng Dẫn &amp; Thông Báo Tự Động
       </button>
     </nav>
 
     <main>
-      <!-- TAB 1: COMPUTER VISION & OCR LOOT FILTER -->
-      <section id="panel-vision" class="tab-panel is-active" aria-labelledby="tab-btn-vision">
+      <!-- TAB 1: MULTI-ACCOUNT TRACKER & FARMING PLANNER -->
+      <section id="panel-tracker" class="tab-panel is-active" aria-labelledby="tab-btn-tracker">
+        <!-- ALL ACCOUNTS COMPARISON TABLE -->
+        <div class="panel" style="margin-bottom: 22px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Bảng Tổng Hợp Tất Cả Các Tài Khoản</h2>
+              <p class="panel-caption">Chạm vào một dòng để chuyển sang xem chi tiết và tính lịch nâng cấp cho tài khoản đó</p>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table" id="multi-acc-table">
+              <thead>
+                <tr>
+                  <th>Tên Làng &amp; Tag</th>
+                  <th>Town Hall</th>
+                  <th>Cúp Hiện Tại</th>
+                  <th>Trạng Thái Vùng Dead Base</th>
+                  <th>Tốc Độ Gold/giờ</th>
+                  <th>Tốc Độ Elixir/giờ</th>
+                  <th>Nguồn</th>
+                </tr>
+              </thead>
+              <tbody id="multi-acc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-title">Làng Đang Xem</div>
+            <div class="kpi-figure" id="player-name-kpi">—</div>
+            <div class="kpi-note" id="player-sub-kpi">Town Hall —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Gold</div>
+            <div class="kpi-figure" id="gold-velocity-kpi" style="color: var(--gold-accent);">0 / giờ</div>
+            <div class="kpi-note" id="gold-grab-total">Tổng Gold Grab: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Elixir</div>
+            <div class="kpi-figure" id="elixir-velocity-kpi" style="color: var(--elixir-accent);">0 / giờ</div>
+            <div class="kpi-note" id="elixir-escapade-total">Tổng Elixir Escapade: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-title">Tốc Độ Farm Dark Elixir</div>
+            <div class="kpi-figure" id="dark-velocity-kpi" style="color: var(--dark-accent);">0 / giờ</div>
+            <div class="kpi-note" id="heroic-heist-total">Tổng Heroic Heist: —</div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Vùng Cúp Dead Base &amp; Lịch Sử Đồng Bộ</h2>
+                <p class="panel-caption">Khuyến nghị vùng cúp nhiều nhà bỏ hoang nhất cho tài khoản đang chọn</p>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <th>Mức cúp hiện tại</th>
+                  <td class="mono" id="current-trophies-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Vùng cúp Dead Base tối ưu</th>
+                  <td class="mono" id="recommended-zone-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Giải đấu khuyến nghị</th>
+                  <td id="recommended-league-cell">—</td>
+                </tr>
+                <tr>
+                  <th>Đội hình farm tối ưu</th>
+                  <td id="recommended-army-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="advice-callout" id="trophy-advice-box">
+              Đang tải khuyến nghị vùng cúp...
+            </div>
+
+            <div class="history-chart-wrap">
+              <div class="panel-caption" style="margin-bottom: 8px;">
+                Biểu đồ tích lũy tài nguyên farm được qua các phiên gần nhất
+              </div>
+              <canvas id="velocity-chart" width="620" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Bộ Lập Lịch &amp; Tính Số Trận Cần Farm</h2>
+                <p class="panel-caption">Ước tính số trận cần đánh cho tài khoản đang chọn</p>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 18px;">
+              <div class="field-group">
+                <label for="calc-th-select">Cấp Town Hall</label>
+                <select id="calc-th-select" class="select-control">
+                  <option value="2">Town Hall 2</option>
+                  <option value="3">Town Hall 3</option>
+                  <option value="4">Town Hall 4</option>
+                  <option value="5">Town Hall 5</option>
+                  <option value="6">Town Hall 6</option>
+                  <option value="7">Town Hall 7</option>
+                  <option value="8">Town Hall 8</option>
+                  <option value="9">Town Hall 9</option>
+                  <option value="10">Town Hall 10</option>
+                  <option value="11">Town Hall 11</option>
+                  <option value="12">Town Hall 12</option>
+                  <option value="13">Town Hall 13</option>
+                  <option value="14" selected>Town Hall 14</option>
+                  <option value="15">Town Hall 15</option>
+                  <option value="16">Town Hall 16</option>
+                  <option value="17">Town Hall 17</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="calc-avg-loot">Loot trung bình mỗi trận</label>
+                <input type="number" id="calc-avg-loot" class="input-control" value="850000" min="10000" step="25000" />
+              </div>
+              <div class="field-group">
+                <label for="calc-target-gold">Mục tiêu Gold cần gom</label>
+                <input type="number" id="calc-target-gold" class="input-control" value="18000000" min="0" step="100000" />
+              </div>
+              <div class="field-group">
+                <label for="calc-target-elixir">Mục tiêu Elixir cần gom</label>
+                <input type="number" id="calc-target-elixir" class="input-control" value="18000000" min="0" step="100000" />
+              </div>
+              <div class="field-group is-full">
+                <label for="calc-target-dark">Mục tiêu Dark Elixir cần gom</label>
+                <input type="number" id="calc-target-dark" class="input-control" value="220000" min="0" step="5000" />
+              </div>
+            </div>
+
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <th>Tổng số trận Dead Base ước tính</th>
+                  <td class="mono" id="plan-raids-total" style="color: var(--gold-accent); font-weight: 700;">—</td>
+                </tr>
+                <tr>
+                  <th>Số ca farm ngắn (15 phút / ca)</th>
+                  <td class="mono" id="plan-sessions-count">—</td>
+                </tr>
+                <tr>
+                  <th>Thời gian nếu bật Bình Huấn Luyện (Training Potion)</th>
+                  <td class="mono" id="plan-boosted-hours">—</td>
+                </tr>
+                <tr>
+                  <th>Danh sách Hero đồng bộ từ API</th>
+                  <td id="hero-levels-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COMPUTER VISION & OCR LOOT FILTER -->
+      <section id="panel-vision" class="tab-panel" aria-labelledby="tab-btn-vision">
         <div class="vision-grid">
           <div class="panel">
             <div class="panel-header">
@@ -167,192 +429,36 @@
         </div>
       </section>
 
-      <!-- TAB 2: OFFICIAL API TRACKER & FARMING PLANNER -->
-      <section id="panel-tracker" class="tab-panel" aria-labelledby="tab-btn-tracker">
-        <div class="kpi-strip">
-          <div class="kpi-tile">
-            <div class="kpi-title">Làng Đang Theo Dõi</div>
-            <div class="kpi-figure" id="player-name-kpi">—</div>
-            <div class="kpi-note" id="player-sub-kpi">Town Hall —</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="kpi-title">Tốc Độ Farm Gold</div>
-            <div class="kpi-figure" id="gold-velocity-kpi" style="color: var(--gold-accent);">0 / giờ</div>
-            <div class="kpi-note" id="gold-grab-total">Tổng Gold Grab: —</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="kpi-title">Tốc Độ Farm Elixir</div>
-            <div class="kpi-figure" id="elixir-velocity-kpi" style="color: var(--elixir-accent);">0 / giờ</div>
-            <div class="kpi-note" id="elixir-escapade-total">Tổng Elixir Escapade: —</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="kpi-title">Tốc Độ Farm Dark Elixir</div>
-            <div class="kpi-figure" id="dark-velocity-kpi" style="color: var(--dark-accent);">0 / giờ</div>
-            <div class="kpi-note" id="heroic-heist-total">Tổng Heroic Heist: —</div>
-          </div>
-        </div>
-
-        <div class="two-col-layout">
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Vùng Cúp Dead Base &amp; Lịch Sử Đồng Bộ (GitHub Actions)</h2>
-                <p class="panel-caption">Tự động tính toán dựa trên cấp Town Hall và thành tựu Official API</p>
-              </div>
-            </div>
-
-            <table class="data-table">
-              <tbody>
-                <tr>
-                  <th>Mức cúp hiện tại</th>
-                  <td class="mono" id="current-trophies-cell">—</td>
-                </tr>
-                <tr>
-                  <th>Vùng cúp Dead Base tối ưu</th>
-                  <td class="mono" id="recommended-zone-cell">—</td>
-                </tr>
-                <tr>
-                  <th>Giải đấu khuyến nghị</th>
-                  <td id="recommended-league-cell">—</td>
-                </tr>
-                <tr>
-                  <th>Đội hình farm tối ưu</th>
-                  <td id="recommended-army-cell">—</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="advice-callout" id="trophy-advice-box">
-              Đang tải khuyến nghị vùng cúp...
-            </div>
-
-            <div class="history-chart-wrap">
-              <div class="panel-caption" style="margin-bottom: 8px;">
-                Biểu đồ tích lũy tài nguyên farm được qua các phiên GitHub Actions gần nhất
-              </div>
-              <canvas id="velocity-chart" width="620" height="200"></canvas>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Bộ Lập Lịch &amp; Tính Số Trận Cần Farm</h2>
-                <p class="panel-caption">Ước tính khối lượng trận đánh để lấp đầy kho cho kỳ nâng cấp Builder/Lab</p>
-              </div>
-            </div>
-
-            <div class="form-grid" style="margin-bottom: 18px;">
-              <div class="field-group">
-                <label for="calc-th-select">Cấp Town Hall</label>
-                <select id="calc-th-select" class="select-control">
-                  <option value="9">Town Hall 9</option>
-                  <option value="10">Town Hall 10</option>
-                  <option value="11">Town Hall 11</option>
-                  <option value="12">Town Hall 12</option>
-                  <option value="13">Town Hall 13</option>
-                  <option value="14" selected>Town Hall 14</option>
-                  <option value="15">Town Hall 15</option>
-                  <option value="16">Town Hall 16</option>
-                  <option value="17">Town Hall 17</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="calc-avg-loot">Loot trung bình mỗi trận</label>
-                <input type="number" id="calc-avg-loot" class="input-control" value="850000" min="100000" step="50000" />
-              </div>
-              <div class="field-group">
-                <label for="calc-target-gold">Mục tiêu Gold cần gom</label>
-                <input type="number" id="calc-target-gold" class="input-control" value="18000000" min="0" step="500000" />
-              </div>
-              <div class="field-group">
-                <label for="calc-target-elixir">Mục tiêu Elixir cần gom</label>
-                <input type="number" id="calc-target-elixir" class="input-control" value="18000000" min="0" step="500000" />
-              </div>
-              <div class="field-group is-full">
-                <label for="calc-target-dark">Mục tiêu Dark Elixir cần gom</label>
-                <input type="number" id="calc-target-dark" class="input-control" value="220000" min="0" step="10000" />
-              </div>
-            </div>
-
-            <table class="data-table">
-              <tbody>
-                <tr>
-                  <th>Tổng số trận Dead Base ước tính</th>
-                  <td class="mono" id="plan-raids-total" style="color: var(--gold-accent); font-weight: 700;">—</td>
-                </tr>
-                <tr>
-                  <th>Số ca farm ngắn (15 phút / ca)</th>
-                  <td class="mono" id="plan-sessions-count">—</td>
-                </tr>
-                <tr>
-                  <th>Thời gian nếu bật Bình Huấn Luyện (Training Potion)</th>
-                  <td class="mono" id="plan-boosted-hours">—</td>
-                </tr>
-                <tr>
-                  <th>Danh sách Hero đồng bộ từ API</th>
-                  <td id="hero-levels-cell">—</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: GITHUB ACTIONS & CLI SETUP -->
+      <!-- TAB 3: SETUP & NOTIFICATIONS -->
       <section id="panel-setup" class="tab-panel" aria-labelledby="tab-btn-setup">
         <div class="two-col-layout">
           <div class="panel">
             <div class="panel-header">
-              <h2 class="panel-title">Kết Nối Official Clash of Clans API Trên GitHub Actions</h2>
+              <h2 class="panel-title">Cách Thêm Nhiều Tài Khoản Vào Hệ Thống Tự Động</h2>
             </div>
             <ol class="step-list">
               <li>
-                Truy cập <strong>developer.clashofclans.com</strong>, đăng nhập và tạo một API Key mới.
+                Bấm nút <strong>+ Thêm / Quản lý Nhiều Acc</strong> ở góc phải đầu trang.
               </li>
               <li>
-                <strong>Mẹo xử lý IP động của GitHub Actions:</strong> Vì máy chủ runner của GitHub đổi IP mỗi lần chạy, bạn hãy nhập IP tĩnh của <strong>RoyaleAPI Proxy</strong> là <code>45.79.218.79</code> vào ô <em>Allowed IP Addresses</em> khi tạo khóa (hoặc dùng cặp <code>COC_DEV_EMAIL</code> + <code>COC_DEV_PASSWORD</code> để workflow tự xoay khóa IP tự động).
+                <strong>Ghim tức thì trên trình duyệt:</strong> Nhập mã <code>#TAG</code>, tên gọi và cấp Nhà Chính để tạo thẻ chuyển đổi nhanh ngay lập tức trên thiết bị của bạn.
               </li>
               <li>
-                Trong repository GitHub của bạn, vào <strong>Settings &rarr; Secrets and variables &rarr; Actions</strong> và thêm các Repository Secrets sau:
+                <strong>Đồng bộ tự động từ máy chủ Supercell 30 phút/lần:</strong> Bấm nút <em>Mở trang thêm Acc tự động trên GitHub</em> &rarr; chọn <strong>Run workflow</strong> &rarr; gõ <code>+#MA_ACC_MOI</code> (ví dụ <code>+#2PP</code>). Hệ thống sẽ tự động lưu acc đó vào danh sách và cập nhật số liệu thật cho tất cả các acc mỗi 30 phút!
               </li>
             </ol>
-            <pre class="code-block">COC_PLAYER_TAG          = #TAG_CUA_BAN
-COC_API_TOKEN           = &lt;Token tạo với IP 45.79.218.79&gt;
-COC_USE_ROYALEAPI_PROXY = true
-
-# Tùy chọn nhận thông báo tự động sau mỗi chu kỳ đồng bộ:
-DISCORD_WEBHOOK_URL     = https://discord.com/api/webhooks/...
-TELEGRAM_BOT_TOKEN      = 123456789:ABCDEF...
-TELEGRAM_CHAT_ID        = 987654321</pre>
-            <p class="panel-caption">
-              Workflow <code>.github/workflows/farm-sync.yml</code> sẽ tự động chạy mỗi 30 phút để cập nhật lịch sử Gold Grab, Elixir Escapade, Heroic Heist và xuất báo cáo mới lên Dashboard.
-            </p>
           </div>
 
           <div class="panel">
             <div class="panel-header">
-              <h2 class="panel-title">Sử Dụng Python CLI (OpenCV + Tesseract OCR)</h2>
+              <h2 class="panel-title">Nhận Báo Cáo Tự Động Qua Discord / Telegram</h2>
             </div>
             <p class="panel-caption" style="margin-bottom: 12px;">
-              Ngoài giao diện Web trên GitHub Pages, bạn có thể chạy trực tiếp bộ phân tích ảnh hàng loạt bằng Python CLI đi kèm trong repository:
+              Sau mỗi chu kỳ 30 phút, hệ thống có thể gửi báo cáo tiến độ farm của tất cả các acc về điện thoại của bạn nếu bạn thêm các mã sau vào <strong>Settings &rarr; Secrets &rarr; Actions</strong> trên GitHub:
             </p>
-            <pre class="code-block"># 1. Cài đặt thư viện
-pip install -r requirements.txt
-
-# 2. Phân tích ảnh chụp làng &amp; xuất ảnh đóng khung mỏ đầy
-PYTHONPATH=src python -m coc_farm.cli analyze path/to/screenshot.png \
-  --min-gold 700000 \
-  --min-elixir 700000 \
-  --min-dark 6000 \
-  --mode OR \
-  --output-image annotated_result.png
-
-# 3. Đồng bộ dữ liệu Official API thủ công
-PYTHONPATH=src python -m coc_farm.cli sync --player-tag "#2PP"</pre>
-            <div class="advice-callout">
-              <strong>Lưu ý về GitHub Pages trên Private Repo:</strong> Tài khoản GitHub Pro / Student Developer Pack hỗ trợ bật GitHub Pages trực tiếp trên Private Repo. Nếu dùng gói GitHub Free, bạn có thể chạy Dashboard cục bộ (<code>python -m http.server -d docs 8000</code>) hoặc chuyển repo sang Public khi muốn xuất bản web công khai.
-            </div>
+            <pre class="code-block">DISCORD_WEBHOOK_URL = https://discord.com/api/webhooks/...
+TELEGRAM_BOT_TOKEN  = 123456789:ABCDEF...
+TELEGRAM_CHAT_ID    = 987654321</pre>
           </div>
         </div>
       </section>

@@ -625,3 +625,104 @@ body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Multi-Account Bar & Drawer */
+.account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.account-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-bar-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.account-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acc-chip {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.acc-chip:hover {
+  background: var(--bg-elevated);
+}
+
+.acc-chip.is-selected {
+  background: var(--gold-soft);
+  border-color: hsla(42, 86%, 56%, 0.45);
+}
+
+.acc-chip-meta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.acc-chip-remove {
+  margin-left: 2px;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-muted);
+  padding: 0 3px;
+}
+
+.acc-chip-remove:hover {
+  color: var(--crimson-skip);
+}
+
+.add-acc-drawer {
+  margin-bottom: 20px;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.clickable-row:hover {
+  background: hsla(210, 20%, 90%, 0.04);
+}
+
+.clickable-row.is-selected-row {
+  background: var(--gold-soft);
+}
+

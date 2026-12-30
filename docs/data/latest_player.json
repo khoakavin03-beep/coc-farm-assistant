@@ -18,19 +18,19 @@
   },
   "analytics": {
     "updatedAt": "2026-12-30T16:34:29+00:00",
-    "trophyStatus": "TOO_LOW",
-    "trophyAdvice": "Cúp hiện tại (0) thấp hơn vùng Dead Base tối ưu cho TH2 (1100–1450). Nên đẩy thêm +1100 cúp.",
+    "trophyStatus": "OPTIMAL",
+    "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH2 (Unranked – Bronze III: 0–250 cúp).",
     "recommendedZone": {
-      "town_hall": 7,
-      "min_trophies": 1100,
-      "max_trophies": 1450,
-      "league_label": "Silver II – Gold III",
-      "recommended_army": "Barch (Barbarians + Archers)",
-      "avg_dead_base_gold": 300000,
-      "avg_dead_base_elixir": 300000,
-      "avg_dead_base_dark": 1200
+      "town_hall": 2,
+      "min_trophies": 0,
+      "max_trophies": 250,
+      "league_label": "Unranked – Bronze III",
+      "recommended_army": "Barbarians",
+      "avg_dead_base_gold": 15000,
+      "avg_dead_base_elixir": 15000,
+      "avg_dead_base_dark": 0
     },
-    "windowHours": 18.38,
+    "windowHours": 0.08,
     "windowDelta": {
       "gold": 0,
       "elixir": 0,

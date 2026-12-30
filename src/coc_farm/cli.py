@@ -1,4 +1,4 @@
-"""Command-line interface for Clash of Clans Farming Assistant (GitHub Actions & Local CLI)."""
+"""Command-line interface for Clash of Clans Farming Assistant (Multi-Account Official API & OpenCV)."""
 
 from __future__ import annotations
 
@@ -26,8 +26,11 @@ from coc_farm.loot_ocr import LootFilterConfig
 from coc_farm.sample_generator import generate_demo_sample_files
 from coc_farm.tracker import (
     build_snapshot,
+    resolve_and_persist_account_tags,
     send_notifications,
     update_history_files,
+    update_multi_account_entry,
+    write_accounts_index,
 )
 
 
@@ -42,9 +45,14 @@ def _env_int(name: str, default: int) -> int:
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    """Sync Official Clash of Clans API telemetry into docs/data/ for GitHub Pages."""
+    """Sync one or multiple Clash of Clans accounts into docs/data/ for GitHub Pages."""
     data_dir = Path(args.data_dir)
-    player_tag = (args.player_tag or os.getenv("COC_PLAYER_TAG") or "").strip()
+    env_tags = (os.getenv("COC_PLAYER_TAGS") or os.getenv("COC_PLAYER_TAG") or "").strip()
+    tags = resolve_and_persist_account_tags(
+        data_dir=data_dir,
+        cli_input=args.player_tag,
+        env_tags=env_tags,
+    )
     cfg = CoCApiConfig.from_env()
     has_credentials = bool(cfg.api_token or (cfg.dev_email and cfg.dev_password))
 
@@ -57,69 +65,103 @@ def cmd_sync(args: argparse.Namespace) -> int:
         "filter_min_dark": _env_int("FILTER_MIN_DARK", 6_000),
     }
 
-    if player_tag and has_credentials and not args.demo:
+    records: list[dict] = []
+    errors: list[dict[str, str]] = []
+    sent_all: list[str] = []
+
+    if tags and has_credentials and not args.demo:
         client = CoCApiClient(config=cfg)
-        player_payload = client.get_player(player_tag)
-        snapshot = build_snapshot(player_payload, source_mode="live")
-        payload = update_history_files(
-            data_dir=data_dir,
-            snapshot=snapshot,
-            planner_overrides=planner_overrides,
-        )
+        for idx, tag in enumerate(tags):
+            try:
+                player_payload = client.get_player(tag)
+                snapshot = build_snapshot(player_payload, source_mode="live")
+                rec = update_multi_account_entry(
+                    data_dir=data_dir,
+                    snapshot=snapshot,
+                    planner_overrides=planner_overrides,
+                )
+                records.append(rec)
+                if idx == 0:
+                    update_history_files(
+                        data_dir=data_dir,
+                        snapshot=snapshot,
+                        planner_overrides=planner_overrides,
+                    )
+            except CoCApiError as exc:
+                errors.append({"tag": tag, "error": str(exc)})
+
+        if not records and errors:
+            raise CoCApiError(f"All configured tags failed to sync: {errors}")
     else:
         if args.strict_live:
             raise CoCApiError(
-                "Strict live sync requested, but COC_PLAYER_TAG or API credentials are missing."
+                "Strict live sync requested, but player tags or API credentials are missing."
             )
-        # Seed realistic multi-point demo history if history is empty so Dashboard charts look great out-of-the-box
-        demo_tag = player_tag or "#DEMO88VN"
-        history_file = data_dir / "farming_history.json"
+        demo_tags = tags or ["#GUULR822P"]
         now = datetime.now(timezone.utc).replace(microsecond=0)
-        if not history_file.exists():
-            offsets = [
-                (18, -6_400_000, -6_100_000, -54_000, -45),
-                (12, -4_100_000, -3_850_000, -35_500, -28),
-                (6, -1_950_000, -1_820_000, -16_200, -12),
-            ]
-            for hours_ago, dg, de, dde, dt in offsets:
-                past_payload = build_demo_player_payload(demo_tag)
-                past_payload["trophies"] += dt
-                for ach in past_payload["achievements"]:
-                    if ach["name"] == "Gold Grab":
-                        ach["value"] += dg
-                    elif ach["name"] == "Elixir Escapade":
-                        ach["value"] += de
-                    elif ach["name"] == "Heroic Heist":
-                        ach["value"] += dde
-                ts_iso = (now - timedelta(hours=hours_ago)).isoformat()
-                snap = build_snapshot(past_payload, source_mode="demo", timestamp_iso=ts_iso)
-                update_history_files(data_dir, snap, planner_overrides=planner_overrides)
+        for idx, dtag in enumerate(demo_tags):
+            current_demo = build_demo_player_payload(dtag)
+            if idx > 0:
+                current_demo["name"] = f"Chief Alt #{idx + 1} (Demo)"
+                current_demo["townHallLevel"] = max(9, 14 - idx * 2)
+                current_demo["trophies"] = max(1600, 3120 - idx * 550)
+            snapshot = build_snapshot(current_demo, source_mode="demo", timestamp_iso=now.isoformat())
+            rec = update_multi_account_entry(
+                data_dir=data_dir,
+                snapshot=snapshot,
+                planner_overrides=planner_overrides,
+            )
+            records.append(rec)
+            if idx == 0:
+                history_file = data_dir / "farming_history.json"
+                if not history_file.exists():
+                    for hours_ago, dg, de, dde in [(12, -4_100_000, -3_850_000, -35_500), (6, -1_950_000, -1_820_000, -16_200)]:
+                        past = build_demo_player_payload(dtag)
+                        for ach in past["achievements"]:
+                            if ach["name"] == "Gold Grab":
+                                ach["value"] += dg
+                            elif ach["name"] == "Elixir Escapade":
+                                ach["value"] += de
+                            elif ach["name"] == "Heroic Heist":
+                                ach["value"] += dde
+                        ts_iso = (now - timedelta(hours=hours_ago)).isoformat()
+                        update_history_files(
+                            data_dir,
+                            build_snapshot(past, source_mode="demo", timestamp_iso=ts_iso),
+                            planner_overrides=planner_overrides,
+                        )
+                update_history_files(
+                    data_dir=data_dir,
+                    snapshot=snapshot,
+                    planner_overrides=planner_overrides,
+                )
 
-        current_demo = build_demo_player_payload(demo_tag)
-        snapshot = build_snapshot(current_demo, source_mode="demo", timestamp_iso=now.isoformat())
-        payload = update_history_files(
-            data_dir=data_dir,
-            snapshot=snapshot,
-            planner_overrides=planner_overrides,
+    write_accounts_index(data_dir, records)
+
+    for rec in records:
+        sent = send_notifications(
+            {"player": rec["player"], "analytics": rec["analytics"]},
+            discord_webhook_url=(os.getenv("DISCORD_WEBHOOK_URL") or "").strip() or None,
+            telegram_bot_token=(os.getenv("TELEGRAM_BOT_TOKEN") or "").strip() or None,
+            telegram_chat_id=(os.getenv("TELEGRAM_CHAT_ID") or "").strip() or None,
         )
-
-    sent = send_notifications(
-        payload,
-        discord_webhook_url=(os.getenv("DISCORD_WEBHOOK_URL") or "").strip() or None,
-        telegram_bot_token=(os.getenv("TELEGRAM_BOT_TOKEN") or "").strip() or None,
-        telegram_chat_id=(os.getenv("TELEGRAM_CHAT_ID") or "").strip() or None,
-    )
+        sent_all.extend(sent)
 
     print(
         json.dumps(
             {
                 "status": "ok",
-                "sourceMode": payload["player"]["sourceMode"],
-                "player": payload["player"]["name"],
-                "tag": payload["player"]["tag"],
-                "trophies": payload["player"]["trophies"],
-                "trophyStatus": payload["analytics"]["trophyStatus"],
-                "notificationsSent": sent,
+                "accountsSynced": [
+                    {
+                        "name": r["player"]["name"],
+                        "tag": r["player"]["tag"],
+                        "th": r["player"]["townHallLevel"],
+                        "sourceMode": r["player"]["sourceMode"],
+                    }
+                    for r in records
+                ],
+                "errors": errors,
+                "notificationsSent": sorted(set(sent_all)),
             },
             ensure_ascii=False,
             indent=2,
@@ -180,12 +222,16 @@ def cmd_generate_samples(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="coc-farm",
-        description="Clash of Clans Farming Assistant — Official API Tracker & OpenCV Dead Base / Loot Filter",
+        description="Clash of Clans Farming Assistant — Multi-Account Official API Tracker & OpenCV Dead Base / Loot Filter",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_sync = sub.add_parser("sync", help="Sync Official Clash of Clans API data for GitHub Pages")
-    p_sync.add_argument("--player-tag", default=None, help="Player tag (e.g. #2PP), or set COC_PLAYER_TAG")
+    p_sync = sub.add_parser("sync", help="Sync one or multiple Official Clash of Clans API accounts")
+    p_sync.add_argument(
+        "--player-tag",
+        default=None,
+        help="Single tag (#TAG), comma-separated tags (#TAG1,#TAG2), or +#NEW_TAG / -#OLD_TAG",
+    )
     p_sync.add_argument("--data-dir", default="docs/data", help="Output JSON directory for GitHub Pages")
     p_sync.add_argument("--demo", action="store_true", help="Force demo telemetry output")
     p_sync.add_argument("--strict-live", action="store_true", help="Fail if live API credentials are missing")

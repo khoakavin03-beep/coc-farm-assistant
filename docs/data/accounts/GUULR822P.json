@@ -1,0 +1,80 @@
+{
+  "player": {
+    "timestamp": "2026-12-30T16:34:29+00:00",
+    "sourceMode": "live",
+    "tag": "#GUULR822P",
+    "name": "PHA",
+    "townHallLevel": 2,
+    "expLevel": 1,
+    "trophies": 0,
+    "attackWins": 0,
+    "leagueName": "Unranked",
+    "clanName": "No Clan",
+    "goldGrab": 1000,
+    "elixirEscapade": 1000,
+    "heroicHeist": 0,
+    "totalMultiplayerWins": 0,
+    "heroes": []
+  },
+  "analytics": {
+    "updatedAt": "2026-12-30T16:34:29+00:00",
+    "trophyStatus": "OPTIMAL",
+    "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH2 (Unranked – Bronze III: 0–250 cúp).",
+    "recommendedZone": {
+      "town_hall": 2,
+      "min_trophies": 0,
+      "max_trophies": 250,
+      "league_label": "Unranked – Bronze III",
+      "recommended_army": "Barbarians",
+      "avg_dead_base_gold": 15000,
+      "avg_dead_base_elixir": 15000,
+      "avg_dead_base_dark": 0
+    },
+    "windowHours": 0.0,
+    "windowDelta": {
+      "gold": 0,
+      "elixir": 0,
+      "darkElixir": 0
+    },
+    "velocityPerHour": {
+      "gold": 0,
+      "elixir": 0,
+      "darkElixir": 0
+    },
+    "planner": {
+      "targetGold": 18000000,
+      "targetElixir": 18000000,
+      "targetDarkElixir": 220000,
+      "filterMinGold": 650000,
+      "filterMinElixir": 650000,
+      "filterMinDarkElixir": 6000,
+      "estimatedRaidsTotal": 37,
+      "raidsBreakdown": {
+        "gold": 28,
+        "elixir": 28,
+        "darkElixir": 37
+      },
+      "sessions15Min": 10,
+      "boostedHours": 3.1
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T16:34:29+00:00",
+      "sourceMode": "live",
+      "tag": "#GUULR822P",
+      "name": "PHA",
+      "townHallLevel": 2,
+      "expLevel": 1,
+      "trophies": 0,
+      "attackWins": 0,
+      "leagueName": "Unranked",
+      "clanName": "No Clan",
+      "goldGrab": 1000,
+      "elixirEscapade": 1000,
+      "heroicHeist": 0,
+      "totalMultiplayerWins": 0,
+      "heroes": []
+    }
+  ]
+}
