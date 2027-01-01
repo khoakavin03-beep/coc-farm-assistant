@@ -1,6 +1,6 @@
 {
   "player": {
-    "timestamp": "2027-01-01T09:14:40+00:00",
+    "timestamp": "2027-01-01T10:14:12+00:00",
     "sourceMode": "live",
     "tag": "#GUULR822P",
     "name": "PHA",
@@ -17,7 +17,7 @@
     "heroes": []
   },
   "analytics": {
-    "updatedAt": "2027-01-01T09:14:40+00:00",
+    "updatedAt": "2027-01-01T10:14:12+00:00",
     "trophyStatus": "OPTIMAL",
     "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH2 (Unranked – Bronze III: 0–250 cúp).",
     "recommendedZone": {
@@ -30,7 +30,7 @@
       "avg_dead_base_elixir": 15000,
       "avg_dead_base_dark": 0
     },
-    "windowHours": 24.43,
+    "windowHours": 23.57,
     "windowDelta": {
       "gold": 0,
       "elixir": 0,
@@ -792,6 +792,23 @@
     },
     {
       "timestamp": "2027-01-01T09:14:40+00:00",
+      "sourceMode": "live",
+      "tag": "#GUULR822P",
+      "name": "PHA",
+      "townHallLevel": 2,
+      "expLevel": 1,
+      "trophies": 0,
+      "attackWins": 0,
+      "leagueName": "Unranked",
+      "clanName": "No Clan",
+      "goldGrab": 1000,
+      "elixirEscapade": 1000,
+      "heroicHeist": 0,
+      "totalMultiplayerWins": 0,
+      "heroes": []
+    },
+    {
+      "timestamp": "2027-01-01T10:14:12+00:00",
       "sourceMode": "live",
       "tag": "#GUULR822P",
       "name": "PHA",
