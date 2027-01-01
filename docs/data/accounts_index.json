@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-01T05:48:03+00:00",
+  "updatedAt": "2027-01-01T06:50:45+00:00",
   "count": 1,
   "accounts": [
     {
       "tag": "#GUULR822P",
       "fileKey": "GUULR822P",
       "player": {
-        "timestamp": "2027-01-01T05:48:03+00:00",
+        "timestamp": "2027-01-01T06:50:45+00:00",
         "sourceMode": "live",
         "tag": "#GUULR822P",
         "name": "PHA",
@@ -23,7 +23,7 @@
         "heroes": []
       },
       "analytics": {
-        "updatedAt": "2027-01-01T05:48:03+00:00",
+        "updatedAt": "2027-01-01T06:50:45+00:00",
         "trophyStatus": "OPTIMAL",
         "trophyAdvice": "Đang nằm đúng vùng Dead Base vàng cho TH2 (Unranked – Bronze III: 0–250 cúp).",
         "recommendedZone": {
@@ -36,7 +36,7 @@
           "avg_dead_base_elixir": 15000,
           "avg_dead_base_dark": 0
         },
-        "windowHours": 24.08,
+        "windowHours": 24.04,
         "windowDelta": {
           "gold": 0,
           "elixir": 0,
